@@ -1,0 +1,5 @@
+DemoBank - Account closure request form (fictional)
+
+Name: ______________
+Account number: ______________
+Signature: ______________
