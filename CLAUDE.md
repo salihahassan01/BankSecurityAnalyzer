@@ -15,7 +15,7 @@ in a .NET banking API that default CodeQL/Semgrep rulesets miss — especially a
 | Path | Purpose |
 |---|---|
 | `src/BankApi` | Vulnerable API (Controllers → Services → Repositories → EF `BankDbContext`) |
-| `src/BankApi.Fixed` | Fixed copy (Phase 4) — same structure, vulnerabilities removed |
+| `src/BankApi.Fixed` | Fixed copy — same structure, namespace `BankApi.Fixed`, every `VULN-XX` replaced by a `FIX-XX` comment |
 | `tests/BankApi.Tests` | `Exploits/` one class per VULN (attack succeeds); `SafePaths/` proves SAFE-xx are safe; `Defenses/` (Phase 4) attacks blocked on Fixed |
 | `rules/codeql`, `rules/semgrep` | Custom rules (Phase 2) |
 | `evaluation/` | `ground_truth.csv`, `cwe_families.json`, run/score scripts, SARIF, results |
@@ -32,7 +32,7 @@ in a .NET banking API that default CodeQL/Semgrep rulesets miss — especially a
 - No commas inside CSV fields (file is parsed without quoting).
 - New code must stay realistic: layered, DI, async + `CancellationToken`, records for DTOs, no "toy" names.
   Do not introduce *unplanted* vulnerabilities (e.g. CSV export escapes formulas, HTML is encoded) — they would corrupt ground truth.
-- Tests: one `IClassFixture<BankApiFactory>` per class ⇒ fresh SQLite DB per class. Seed users: alice / bob / admin (`DemoUsers`).
+- Tests: one `IClassFixture<BankApiFactory>` (vulnerable) or `<FixedBankApiFactory>` (fixed, injects a random JWT key) per class ⇒ fresh SQLite DB per class. Seed users: alice / bob / admin (`DemoUsers`).
 - Config is read lazily (options / DbContext factory lambda) so `WebApplicationFactory.UseSetting` overrides work.
 - Commit after each milestone; messages `phaseN: <what>`.
 
@@ -79,7 +79,10 @@ EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Na
       flaws no default ruleset finds (all 6 access-control/business-logic dev+holdout hits are custom-only); defaults find
       VULN-22/25 that custom misses; VULN-21/23/24 found by nothing. Holdout recall 1/7 per custom tool (overfitting).
       Juliet: custom CodeQL 22% vs default 24% recall; custom Semgrep 0% (ASP.NET-specific sources).
-- [ ] Phase 4 — Fixed app, Defense tests, assurance case, CI
+- [x] **Phase 4** — `src/BankApi.Fixed` (namespace `BankApi.Fixed`, `FIX-XX` comments, own migration; needs `Jwt__Key` +
+      `ConnectionStrings__BankDb` from the environment), 44 defense tests (84/84 total), `evaluation/run_tools.py --target fixed`
+      + `fixed_report.py` gate (PASS on fixed, FAIL with 52 open highs on vulnerable), `assurance/assurance_case.md`
+      + `accepted_findings.csv` (11 reviewed FPs incl. 3 frozen-rule bugs), `.github/workflows/ci.yml` (**not yet run on GitHub**).
 - [ ] Phase 5 — README, threat model, write-up
 
 ## Cut order if behind

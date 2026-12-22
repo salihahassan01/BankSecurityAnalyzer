@@ -21,7 +21,7 @@ public sealed class AuthService(
     ILogger<AuthService> logger) : IAuthService
 {
     public const int MaxFailedLogins = 5;
-    public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+    public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(30);
 
     public async Task<RegisteredUserDto> RegisterAsync(RegisterRequest request, CancellationToken ct)
     {
