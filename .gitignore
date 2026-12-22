@@ -26,3 +26,4 @@ rules/codeql/debug/
 rules/codeql/.codeql/
 evaluation/juliet/download/
 evaluation/juliet/db/
+evaluation/juliet/subset/
