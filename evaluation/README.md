@@ -19,6 +19,18 @@ Scoring per tool:
   to `results/unmatched_<tool>.csv` for manual triage; triage outcomes are reported, never silently re-labelled.
 - Precision, recall and F1 are reported overall, per CWE family, and separately for the development (`vuln`) and `holdout` sets.
 
+### Clarifications (recorded before default-tool results were inspected, Phase 3)
+- **Scope.** Only results in `src/BankApi/**` excluding generated/build output (`bin/`, `obj/`, `Data/Migrations/`)
+  are scored, for every tool alike. Out-of-scope results are counted separately and not scored.
+- **Overlap tie-break.** A result that matches a `vuln`/`holdout` row is a true-positive result even if one of its
+  code-flow steps also falls inside a `safe` row (shared sinks, e.g. `Process.Start` for VULN-03 / SAFE-07).
+  It is an FP only if it matches *only* `safe` rows, or no row.
+- **Precision units.** TP counts flaw ids, FP counts results (as above), so `precision = TP / (TP + FP)`.
+  For the dev / holdout split, recall is per set; FPs cannot be attributed to a set, so per-set precision uses the
+  tool's total FP count (conservative).
+- **Unions.** `codeql-default+custom`, `semgrep-default+custom` and `all` are the union of the corresponding SARIF
+  files, scored with the same rule.
+
 Rules of thumb for honesty: default rulesets are fixed in advance (CodeQL `csharp-security-extended.qls`,
 Semgrep `p/csharp` + `p/secrets`); tool versions are recorded with every run.
 
