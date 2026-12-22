@@ -74,7 +74,11 @@ EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Na
       tag `rules-frozen-v1` (`evaluation/rules_frozen.sha256`). **Never edit `rules/` again** (would invalidate holdout).
       Holdout VULN-19..25 added with 7 exploit tests (40/40 green). Preliminary: dev 17/18 (CodeQL) and 18/18 (Semgrep),
       holdout 1/7 each, 0 safe flagged. SARIF in `evaluation/sarif/custom-*-full.sarif`.
-- [ ] Phase 3 — evaluation (default vs custom, dev vs holdout, Juliet subset)
+- [x] **Phase 3** — `evaluation/run_tools.py` + `score.py` (results in `evaluation/results/summary.md`, charts, triage),
+      Juliet subset via `evaluation/juliet/run_juliet.py` (`results/juliet_summary.md`). Headline: custom rules find 13 of 25
+      flaws no default ruleset finds (all 6 access-control/business-logic dev+holdout hits are custom-only); defaults find
+      VULN-22/25 that custom misses; VULN-21/23/24 found by nothing. Holdout recall 1/7 per custom tool (overfitting).
+      Juliet: custom CodeQL 22% vs default 24% recall; custom Semgrep 0% (ASP.NET-specific sources).
 - [ ] Phase 4 — Fixed app, Defense tests, assurance case, CI
 - [ ] Phase 5 — README, threat model, write-up
 
