@@ -55,6 +55,11 @@ Semgrep `p/csharp` + `p/secrets`); tool versions are recorded with every run.
   209 (error-exposure), 613 (token-validation).
 - **Extraction:** CodeQL `--build-mode=none` (Juliet targets .NET Framework/System.Web and is not built), same suites
   as above; Semgrep on the same `.cs` files.
+- **Extraction fix (applied after the first run, before results were used):** with plain `build-mode=none` CodeQL
+  resolved 0 `SqlCommand` and 0 `HttpRequest` calls (Juliet targets .NET Framework), so SQL sinks and web sources
+  did not exist in the database. `run_juliet.py` therefore adds a stub `JulietExtraction.csproj` (net48 reference
+  assemblies + Juliet's `lib/*.dll`) to the subset; afterwards 15,160 `SqlCommand` and 1,536 `HttpRequest` calls resolve.
+  The test cases are unchanged and nothing is built or executed. Semgrep is unaffected (syntactic).
 - **Scoring (standard Juliet practice):** a *test case* is a file, or the a/b/c/... files of one multi-file variant.
   A result is attributed to the nearest enclosing method; `Bad*` methods (or `*_bad.cs` files) are the flawed side,
   `Good*` methods (or `*_good*.cs` files) the fixed side; other helpers are ignored. Only the primary location counts.

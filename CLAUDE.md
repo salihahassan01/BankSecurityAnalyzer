@@ -44,6 +44,15 @@ docker compose up --build                      # API on http://localhost:8080 (S
 ```
 Seed logins: `alice@demobank.test / Alice#2024!`, `bob@demobank.test / Bob#2024!`, `admin@demobank.test / Admin#2024!`.
 
+Evaluation (set CODEQL / DOTNET env vars to the paths below; uses `evaluation/.venv`):
+```bash
+evaluation/.venv/Scripts/python.exe evaluation/run_tools.py      # rebuild DB, run 4 configs, score -> evaluation/results/
+evaluation/.venv/Scripts/python.exe evaluation/score.py          # rescore only
+evaluation/.venv/Scripts/python.exe evaluation/juliet/run_juliet.py [--score-only]
+```
+CodeQL DB creation silently captures nothing if MSBuild/compiler servers or stale bin/obj are reused - `run_tools.py`
+shuts servers down and deletes bin/obj + the DB first. Manual FP triage lives in `evaluation/triage.csv` (never changes scores).
+
 EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Name> --project src/BankApi --output-dir Data/Migrations`.
 
 ## Environment notes (dev machine)
