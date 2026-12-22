@@ -1,0 +1,18 @@
+rules:
+  - id: demobank.newtonsoft-typenamehandling
+    # CWE-502. Mirror of demobank/cs/unsafe-typenamehandling.
+    # BAD:  new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All }
+    # GOOD: TypeNameHandling.None (default) or a SerializationBinder allow-list.
+    message: TypeNameHandling.$V lets JSON choose the .NET type to instantiate (insecure deserialization).
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      category: security
+      confidence: HIGH
+      mirrors: demobank/cs/unsafe-typenamehandling
+    patterns:
+      - pattern: TypeNameHandling = TypeNameHandling.$V
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(All|Objects|Arrays|Auto)$

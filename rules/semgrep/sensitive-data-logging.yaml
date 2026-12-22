@@ -1,0 +1,22 @@
+rules:
+  - id: demobank.sensitive-data-in-log
+    # CWE-532. Mirror of demobank/cs/sensitive-data-logging.
+    # A property named like card data, a credential or a token is passed directly to ILogger.
+    # BAD:  _logger.LogInformation("Card {Pan}", card.CardNumber);
+    # GOOD: _logger.LogInformation("Card {Pan}", CardMasking.Mask(card.CardNumber));
+    message: Sensitive value '$X.$PROP' is written to the log unmasked.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      category: security
+      confidence: HIGH
+      mirrors: demobank/cs/sensitive-data-logging
+    patterns:
+      - pattern: $LOGGER.$LOG(..., $X.$PROP, ...)
+      - metavariable-regex:
+          metavariable: $LOG
+          regex: ^Log(Trace|Debug|Information|Warning|Error|Critical)?$
+      - metavariable-regex:
+          metavariable: $PROP
+          regex: (?i)^(card_?number|pan|cvv|cvc|password|secret|api_?key|access_?token|refresh_?token|token|jwt)$

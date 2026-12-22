@@ -1,0 +1,34 @@
+rules:
+  - id: demobank.file-path-from-parameter
+    # CWE-22. Mirror of demobank/cs/file-path-traversal.
+    # Intraprocedural taint: a string parameter that names a file reaches a System.IO call
+    # without Path.GetFileName in between.
+    # BAD:  var path = Path.Combine(root, fileName); File.Exists(path)
+    # GOOD: var path = Path.GetFullPath(Path.Combine(root, Path.GetFileName(fileName))); + StartsWith(root) check
+    message: File name parameter '$P' reaches a file-system call without Path.GetFileName or a base-directory check (path traversal).
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/file-path-traversal
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $RET $FUNC(..., string $P, ...) { ... }
+          - pattern: $P
+          - metavariable-regex:
+              metavariable: $P
+              regex: (?i)^(file_?name|document(_?name)?|form_?name|attachment(_?name)?|name)$
+    pattern-sanitizers:
+      - pattern: Path.GetFileName(...)
+      - pattern: Path.GetFileNameWithoutExtension(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: File.$M($X, ...)
+          - pattern: Directory.$M($X, ...)
+          - pattern: new FileStream($X, ...)
+          - pattern: new FileInfo($X)
+          - pattern: new StreamReader($X, ...)

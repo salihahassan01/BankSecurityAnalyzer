@@ -1,0 +1,25 @@
+rules:
+  - id: demobank.ef-raw-sql-nonconstant
+    # CWE-89. Mirror of demobank/cs/ef-raw-sql-injection.
+    # Semgrep OSS taint is intraprocedural, so instead of following request data through
+    # controller -> service -> repository, this flags any NON-CONSTANT SQL text given to an
+    # EF Core raw-SQL API. Use FromSqlInterpolated / FromSql, or "{0}" placeholders + parameters.
+    # BAD:  db.Transactions.FromSqlRaw("... LIKE '%" + term + "%'")
+    # GOOD: db.Database.ExecuteSqlRaw("UPDATE A SET S = {0} WHERE Id = {1}", s, id)
+    message: Non-constant SQL text passed to $METHOD. Build the query with parameters (FromSqlInterpolated or {0} placeholders).
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/ef-raw-sql-injection
+    patterns:
+      - pattern-either:
+          - pattern: $Q.$METHOD($SQL, ...)
+          - pattern: $Q.$METHOD<$T>($SQL, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(FromSqlRaw|ExecuteSqlRaw|ExecuteSqlRawAsync|SqlQueryRaw)$
+      - pattern-not: $Q.$METHOD("...", ...)
+      - pattern-not: $Q.$METHOD<$T>("...", ...)
