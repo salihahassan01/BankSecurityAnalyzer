@@ -45,3 +45,22 @@ Semgrep `p/csharp` + `p/secrets`); tool versions are recorded with every run.
   generalisation beyond the cases the rules were tuned on, not independent ground truth.
 - No new `safe` look-alikes were added with the holdout, so holdout *precision* reuses the existing `safe` rows
   plus any result on holdout code that matches no row.
+
+## Juliet C# 1.3 subset (external sanity check; protocol recorded before any tool was run on it)
+- Source: NIST SARD "Juliet Test Suite for C# v1.3" (`2020-08-01-juliet-test-suite-for-csharp-v1-3.zip`,
+  sha256 `2e6dbac4741fb020a0b1c2db69e98aed165987df2bd70bd51f7c8c5302c8e8f8`). Not committed; `evaluation/juliet/run_juliet.py`
+  downloads, extracts and scores it.
+- **Subset:** every test case of the CWEs that map onto this study's classes: 89 (sql-injection), 78 (command-injection),
+  23, 36 (path-traversal), 259, 321 (hardcoded-secret), 327, 328 (weak-crypto), 532 (sensitive-logging),
+  209 (error-exposure), 613 (token-validation).
+- **Extraction:** CodeQL `--build-mode=none` (Juliet targets .NET Framework/System.Web and is not built), same suites
+  as above; Semgrep on the same `.cs` files.
+- **Scoring (standard Juliet practice):** a *test case* is a file, or the a/b/c/... files of one multi-file variant.
+  A result is attributed to the nearest enclosing method; `Bad*` methods (or `*_bad.cs` files) are the flawed side,
+  `Good*` methods (or `*_good*.cs` files) the fixed side; other helpers are ignored. Only the primary location counts.
+  A result counts only if its CWE is in the family of the test case's CWE.
+  - TP case: ≥1 result on the bad side. FP case: ≥1 result on the good side.
+  - Recall = TP cases / cases; FP rate = FP cases / cases.
+- **Expectation stated in advance:** the custom rules model ASP.NET Core sources (actions, DTOs) and banking names,
+  while Juliet's sources are console/environment/files/sockets/databases. Low custom-rule recall on Juliet is
+  expected and is reported rather than tuned away (`rules/` stays frozen).
