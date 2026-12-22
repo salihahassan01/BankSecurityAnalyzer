@@ -1,0 +1,3 @@
+- description: DemoBank banking-aware C# security queries (all custom rules)
+- queries: queries
+  from: demobank/banking-csharp-queries

@@ -20,3 +20,7 @@ __pycache__/
 
 # Secrets never belong here (the planted ones in appsettings.json are intentional)
 .env
+
+# CodeQL scratch queries and pack lock
+rules/codeql/debug/
+rules/codeql/.codeql/

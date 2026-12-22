@@ -1,0 +1,8 @@
+name: demobank/banking-csharp-queries
+version: 0.1.0
+description: Banking-aware CodeQL queries for ASP.NET Core APIs (BankSecurityAnalyzer research project).
+library: false
+extractor: csharp
+defaultSuiteFile: suites/demobank.qls
+dependencies:
+  codeql/csharp-all: "*"
