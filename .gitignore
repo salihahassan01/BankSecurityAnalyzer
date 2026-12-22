@@ -24,3 +24,5 @@ __pycache__/
 # CodeQL scratch queries and pack lock
 rules/codeql/debug/
 rules/codeql/.codeql/
+evaluation/juliet/download/
+evaluation/juliet/db/

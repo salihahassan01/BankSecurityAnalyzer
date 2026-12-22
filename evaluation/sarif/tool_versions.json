@@ -1,0 +1,9 @@
+{
+  "codeql": "2.27.7",
+  "semgrep": "1.190.0",
+  "codeql_default_suite": "codeql/csharp-queries:codeql-suites/csharp-security-extended.qls",
+  "semgrep_default_configs": [
+    "p/csharp",
+    "p/secrets"
+  ]
+}
