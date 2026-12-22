@@ -1,5 +1,6 @@
 using BankApi.Fixed.Data;
 using BankApi.Fixed.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BankApi.Fixed;
 
@@ -14,7 +15,9 @@ public class Program
         builder.Services.AddBankDatabase();
         builder.Services.AddBankServices(builder.Configuration);
         builder.Services.AddJwtAuthentication(builder.Configuration);
-        builder.Services.AddAuthorization();
+        // Fail closed: an endpoint without [Authorize] still requires an authenticated user unless it opts out.
+        builder.Services.AddAuthorization(options =>
+            options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         builder.Services.AddBankRateLimiting();
 
         var app = builder.Build();
@@ -23,7 +26,7 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "DemoBank API v1"));
         }
 
