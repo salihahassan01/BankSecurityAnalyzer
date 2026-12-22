@@ -8,6 +8,7 @@ public interface ITransactionService
 {
     Task<IReadOnlyList<TransactionDto>> SearchAsync(int userId, int accountId, string? searchTerm, CancellationToken ct);
     Task<IReadOnlyList<TransactionDto>> FindByReferenceAsync(int userId, string reference, CancellationToken ct);
+    Task<IReadOnlyList<LedgerEntryDto>> GetLedgerAsync(int userId, int accountId, string? sort, CancellationToken ct);
 }
 
 public sealed class TransactionService(IAccountRepository accounts, ITransactionRepository transactions) : ITransactionService
@@ -23,6 +24,13 @@ public sealed class TransactionService(IAccountRepository accounts, ITransaction
     {
         var results = await transactions.FindByReferenceAsync(userId, reference, ct);
         return results.Select(ToDto).ToList();
+    }
+
+    public async Task<IReadOnlyList<LedgerEntryDto>> GetLedgerAsync(int userId, int accountId, string? sort, CancellationToken ct)
+    {
+        await EnsureOwnershipAsync(userId, accountId, ct);
+        var orderBy = string.IsNullOrWhiteSpace(sort) ? "CreatedAt DESC" : sort;
+        return await transactions.ListLedgerAsync(accountId, orderBy, ct);
     }
 
     private async Task EnsureOwnershipAsync(int userId, int accountId, CancellationToken ct)

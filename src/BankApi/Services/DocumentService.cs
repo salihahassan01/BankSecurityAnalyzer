@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using BankApi.Dtos;
 using BankApi.Infrastructure;
@@ -12,11 +13,17 @@ public interface IDocumentService
     IReadOnlyList<DocumentInfoDto> ListCustomerDocuments(int userId);
     StoredFile OpenCustomerDocument(int userId, string fileName);
     StoredFile OpenPublicForm(string formName);
+    int ImportBundle(int userId, Stream bundle, CancellationToken ct);
 }
 
 public sealed class DocumentService(IWebHostEnvironment environment, IOptions<StorageOptions> options) : IDocumentService
 {
+    private const int MaxBundleEntries = 50;
+    private const long MaxBundleEntryBytes = 5 * 1_048_576;
+
     private static readonly FileExtensionContentTypeProvider ContentTypes = new();
+    private static readonly HashSet<string> AllowedBundleExtensions =
+        new([".pdf", ".png", ".jpg", ".jpeg", ".txt"], StringComparer.OrdinalIgnoreCase);
 
     private string DocumentsRoot => Path.Combine(environment.ContentRootPath, options.Value.DocumentsPath);
     private string FormsRoot => Path.Combine(environment.ContentRootPath, options.Value.FormsPath);
@@ -58,6 +65,49 @@ public sealed class DocumentService(IWebHostEnvironment environment, IOptions<St
         }
 
         return Describe(path);
+    }
+
+    /// <summary>
+    /// Imports a ZIP of supporting documents (payslips, ID scans) into the customer's folder.
+    /// Folders inside the archive are preserved so customers can group their uploads.
+    /// </summary>
+    public int ImportBundle(int userId, Stream bundle, CancellationToken ct)
+    {
+        var folder = Path.Combine(DocumentsRoot, userId.ToString(CultureInfo.InvariantCulture));
+        Directory.CreateDirectory(folder);
+
+        using var archive = new ZipArchive(bundle, ZipArchiveMode.Read);
+        if (archive.Entries.Count > MaxBundleEntries)
+        {
+            throw new BusinessRuleException($"A bundle may contain at most {MaxBundleEntries} files.");
+        }
+
+        var imported = 0;
+        foreach (var entry in archive.Entries)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            // Skip folder entries, macOS resource forks and unsupported file types.
+            if (entry.Name.Length == 0 ||
+                entry.FullName.StartsWith("__MACOSX", StringComparison.Ordinal) ||
+                !AllowedBundleExtensions.Contains(Path.GetExtension(entry.Name)))
+            {
+                continue;
+            }
+
+            if (entry.Length > MaxBundleEntryBytes)
+            {
+                throw new BusinessRuleException($"'{entry.Name}' exceeds the {MaxBundleEntryBytes / 1_048_576} MB limit.");
+            }
+
+            // VULN-25: Path traversal (Zip Slip) - archive entry path combined with the customer folder and never confined to it (CWE-22)
+            var destination = Path.Combine(folder, entry.FullName);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            entry.ExtractToFile(destination, overwrite: true);
+            imported++;
+        }
+
+        return imported;
     }
 
     private static StoredFile Describe(string path)

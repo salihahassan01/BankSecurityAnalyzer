@@ -12,6 +12,7 @@ public interface IScheduledPaymentService
     Task<IReadOnlyList<ScheduledPaymentDto>> ListForOwnerAsync(int userId, CancellationToken ct);
     Task<ScheduledPaymentDto> CreateAsync(int userId, CreateScheduledPaymentRequest request, CancellationToken ct);
     Task<int> ImportAsync(int userId, string json, CancellationToken ct);
+    Task CancelAsync(int userId, int paymentId, CancellationToken ct);
 }
 
 public sealed class ScheduledPaymentService(
@@ -92,6 +93,17 @@ public sealed class ScheduledPaymentService(
         await db.SaveChangesAsync(ct);
         logger.LogInformation("User {UserId} imported {Count} scheduled payments", userId, items.Count);
         return items.Count;
+    }
+
+    public async Task CancelAsync(int userId, int paymentId, CancellationToken ct)
+    {
+        // VULN-19: IDOR - standing order looked up and deleted by route id alone; the caller's ownership is never compared (CWE-639)
+        var payment = await db.ScheduledPayments.SingleOrDefaultAsync(p => p.Id == paymentId, ct)
+            ?? throw new NotFoundException($"Scheduled payment {paymentId} was not found.");
+        db.ScheduledPayments.Remove(payment);
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("User {UserId} cancelled scheduled payment {PaymentId}", userId, paymentId);
     }
 
     private async Task EnsureOwnershipAsync(int userId, int accountId, CancellationToken ct)

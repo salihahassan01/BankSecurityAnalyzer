@@ -25,4 +25,14 @@ public sealed class TransactionsController(ITransactionService transactions) : C
     {
         return Ok(await transactions.FindByReferenceAsync(User.GetUserId(), reference, ct));
     }
+
+    /// <summary>Ledger view for the statement screen; <paramref name="sort"/> is the grid's sort expression, e.g. "Amount DESC".</summary>
+    [HttpGet("ledger")]
+    public async Task<ActionResult<IReadOnlyList<LedgerEntryDto>>> Ledger(
+        [FromQuery] int accountId,
+        [FromQuery] string? sort,
+        CancellationToken ct)
+    {
+        return Ok(await transactions.GetLedgerAsync(User.GetUserId(), accountId, sort, ct));
+    }
 }

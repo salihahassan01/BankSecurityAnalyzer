@@ -12,6 +12,7 @@ public interface IAccountRepository
     Task<int?> GetOwnerIdAsync(int accountId, CancellationToken ct);
     Task<IReadOnlyList<Account>> ListByOwnerAsync(int ownerId, CancellationToken ct);
     Task<IReadOnlyList<Card>> ListCardsAsync(int accountId, CancellationToken ct);
+    Task<Card?> GetCardAsync(int cardId, CancellationToken ct);
     Task<bool> AccountNumberExistsAsync(string accountNumber, CancellationToken ct);
     void Add(Account account);
     Task SaveChangesAsync(CancellationToken ct);
@@ -36,6 +37,9 @@ public sealed class AccountRepository(BankDbContext db) : IAccountRepository
 
     public async Task<IReadOnlyList<Card>> ListCardsAsync(int accountId, CancellationToken ct) =>
         await db.Cards.AsNoTracking().Where(c => c.AccountId == accountId).OrderBy(c => c.Id).ToListAsync(ct);
+
+    public Task<Card?> GetCardAsync(int cardId, CancellationToken ct) =>
+        db.Cards.SingleOrDefaultAsync(c => c.Id == cardId, ct);
 
     public Task<bool> AccountNumberExistsAsync(string accountNumber, CancellationToken ct) =>
         db.Accounts.AnyAsync(a => a.AccountNumber == accountNumber, ct);

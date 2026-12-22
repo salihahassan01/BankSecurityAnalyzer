@@ -34,4 +34,11 @@ public sealed class ScheduledPaymentsController(IScheduledPaymentService payment
         var imported = await payments.ImportAsync(User.GetUserId(), body, ct);
         return Ok(new { imported });
     }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Cancel([FromRoute] int id, CancellationToken ct)
+    {
+        await payments.CancelAsync(User.GetUserId(), id, ct);
+        return NoContent();
+    }
 }

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using BankApi.Data;
 using BankApi.Repositories;
@@ -9,6 +11,7 @@ namespace BankApi.Infrastructure;
 public static class ServiceCollectionExtensions
 {
     public const string TransferRateLimitPolicy = "transfers";
+    public const string CredentialRateLimitPolicy = "credentials";
 
     public static IServiceCollection AddBankDatabase(this IServiceCollection services)
     {
@@ -55,6 +58,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IScheduledPaymentService, ScheduledPaymentService>();
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<ICardService, CardService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<ICustomerSupportService, CustomerSupportService>();
 
         return services;
     }
@@ -70,6 +76,15 @@ public static class ServiceCollectionExtensions
                 limiter.Window = TimeSpan.FromMinutes(1);
                 limiter.QueueLimit = 0;
             });
+            // Credential changes: 5 attempts per user per 15 minutes.
+            options.AddPolicy(CredentialRateLimitPolicy, httpContext => RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(15),
+                    QueueLimit = 0,
+                }));
         });
 
         return services;

@@ -51,14 +51,20 @@ EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Na
   The `dotnet` on PATH is 9.x — call `"$LOCALAPPDATA/Microsoft/dotnet10/dotnet.exe"` directly.
 - NuGet: .NET 11 packages exist — **pin every Microsoft.* package to 10.0.x** (currently 10.0.16). `Microsoft.Bcl.Cryptography`
   is pinned to 10.0.16 because the transitive 10.0.2 has GHSA-jhxf-6qff-p2jg (not a planted flaw).
-- Docker, CodeQL CLI, Semgrep, real Python not yet installed (needed for Docker check / Phase 2 / Phase 3).
-  Semgrep: run via WSL/Docker locally; native in CI.
+- CodeQL CLI 2.27.7: `%LOCALAPPDATA%\codeql-home\codeql\codeql.exe` (codeql/csharp-all 7.4.4).
+  Python 3.12: `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`. Semgrep 1.190 in `evaluation/.venv`
+  (needs `PYTHONUTF8=1` on Windows). Docker is **not** installed (compose file unverified).
+- CodeQL DB: `codeql database create evaluation/codeql-db/bankapi --language=csharp --source-root=src/BankApi
+  --command="<dotnet10> build BankApi.csproj --no-incremental"`; custom suite `rules/codeql/suites/demobank.qls`.
 
 ## Progress
 - [x] Plan approved (decisions: .NET 10, holdout set = yes, public GitHub repo, vuln list as proposed + VULN-18 token logging)
 - [x] **Phase 1** — API (8 controllers), 18 planted vulns, 14 safe look-alikes, `ground_truth.csv`, 20 exploit tests +
       13 safe-path tests (33/33 green, stable over 4 runs), EF migration, Docker Compose (written; **not yet run — Docker missing**)
-- [ ] Phase 2 — custom CodeQL queries + Semgrep mirrors; then freeze rules and add holdout variants
+- [x] **Phase 2** — 14 CodeQL queries (`rules/codeql`, shared `DemoBank/Banking.qll`) + 16 Semgrep rules; frozen at
+      tag `rules-frozen-v1` (`evaluation/rules_frozen.sha256`). **Never edit `rules/` again** (would invalidate holdout).
+      Holdout VULN-19..25 added with 7 exploit tests (40/40 green). Preliminary: dev 17/18 (CodeQL) and 18/18 (Semgrep),
+      holdout 1/7 each, 0 safe flagged. SARIF in `evaluation/sarif/custom-*-full.sarif`.
 - [ ] Phase 3 — evaluation (default vs custom, dev vs holdout, Juliet subset)
 - [ ] Phase 4 — Fixed app, Defense tests, assurance case, CI
 - [ ] Phase 5 — README, threat model, write-up

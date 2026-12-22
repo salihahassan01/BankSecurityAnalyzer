@@ -21,3 +21,15 @@ Scoring per tool:
 
 Rules of thumb for honesty: default rulesets are fixed in advance (CodeQL `csharp-security-extended.qls`,
 Semgrep `p/csharp` + `p/secrets`); tool versions are recorded with every run.
+
+## Holdout set (written after the rules were frozen)
+- Rules frozen at tag `rules-frozen-v1`; `rules_frozen.sha256` proves `rules/` was not edited afterwards
+  (`sha256sum -c evaluation/rules_frozen.sha256`).
+- VULN-19 … VULN-25 (`label = holdout`) are new flaws in classes the rules target, written in shapes the rules
+  were not developed against: non-account resources (standing orders, cards), a privileged controller not named
+  "admin", ADO.NET `DbCommand.CommandText`, a balance change via `ExecuteUpdate`, a secret logged inside a record,
+  and Zip Slip. Each has an exploit test in `tests/BankApi.Tests/Exploits` (`[Trait("Set", "holdout")]`).
+- **Threat to validity:** the same author wrote the rules and the holdout variants. The holdout measures
+  generalisation beyond the cases the rules were tuned on, not independent ground truth.
+- No new `safe` look-alikes were added with the holdout, so holdout *precision* reuses the existing `safe` rows
+  plus any result on holdout code that matches no row.
