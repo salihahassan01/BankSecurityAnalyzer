@@ -25,6 +25,15 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
         return PhysicalFile(file.FullPath, file.ContentType, file.DownloadName);
     }
 
+    [HttpPost("bundle")]
+    [RequestSizeLimit(10_485_760)]
+    public ActionResult Upload(IFormFile bundle, CancellationToken ct)
+    {
+        using var stream = bundle.OpenReadStream();
+        var imported = documents.ImportBundle(User.GetUserId(), stream, ct);
+        return Ok(new { imported });
+    }
+
     [HttpGet("forms/{formName}")]
     [AllowAnonymous]
     public IActionResult DownloadForm([FromRoute] string formName)

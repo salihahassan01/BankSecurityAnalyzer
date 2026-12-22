@@ -6,6 +6,7 @@ namespace BankApi.Repositories;
 
 public interface IUserRepository
 {
+    Task<User?> GetByIdAsync(int id, CancellationToken ct);
     Task<User?> GetByEmailAsync(string email, CancellationToken ct);
     Task<bool> EmailExistsAsync(string email, CancellationToken ct);
     Task<IReadOnlyList<User>> ListWithAccountsAsync(CancellationToken ct);
@@ -15,6 +16,9 @@ public interface IUserRepository
 
 public sealed class UserRepository(BankDbContext db) : IUserRepository
 {
+    public Task<User?> GetByIdAsync(int id, CancellationToken ct) =>
+        db.Users.SingleOrDefaultAsync(u => u.Id == id, ct);
+
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct) =>
         db.Users.SingleOrDefaultAsync(u => u.Email == email.Trim().ToLower(), ct);
 

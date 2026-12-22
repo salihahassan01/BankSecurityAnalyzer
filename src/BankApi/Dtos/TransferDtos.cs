@@ -18,3 +18,11 @@ public sealed record TransactionDto(
     string Reference,
     string? CounterpartyAccountNumber,
     DateTime CreatedAt);
+
+public sealed record LedgerEntryDto(
+    int Id,
+    DateTime CreatedAt,
+    string Description,
+    string Reference,
+    decimal Amount,
+    decimal BalanceAfter);

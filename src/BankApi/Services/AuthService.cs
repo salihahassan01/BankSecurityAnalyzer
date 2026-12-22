@@ -9,6 +9,7 @@ public interface IAuthService
 {
     Task<RegisteredUserDto> RegisterAsync(RegisterRequest request, CancellationToken ct);
     Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct);
+    Task ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken ct);
 }
 
 public sealed class AuthService(
@@ -61,6 +62,23 @@ public sealed class AuthService(
         // VULN-18: Sensitive information in log file - bearer token logged (CWE-532)
         logger.LogDebug("Issued access token {AccessToken} to user {UserId}", response.AccessToken, user.Id);
         return response;
+    }
+
+    public async Task ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken ct)
+    {
+        var user = await users.GetByIdAsync(userId, ct)
+            ?? throw new NotFoundException("User was not found.");
+
+        if (!hasher.Verify(request.CurrentPassword, user.PasswordHash))
+        {
+            // VULN-24: Sensitive information in log file - the whole request record (current and new password) is logged (CWE-532)
+            logger.LogWarning("Password change rejected for user {UserId}: {@Request}", userId, request);
+            throw new AuthenticationFailedException();
+        }
+
+        user.PasswordHash = hasher.Hash(request.NewPassword);
+        await users.SaveChangesAsync(ct);
+        logger.LogInformation("User {UserId} changed their password", userId);
     }
 
     private async Task<string> GenerateAccountNumberAsync(CancellationToken ct)
