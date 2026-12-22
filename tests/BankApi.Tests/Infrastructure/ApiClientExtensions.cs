@@ -7,7 +7,7 @@ namespace BankApi.Tests.Infrastructure;
 
 public static class ApiClientExtensions
 {
-    public static async Task<string> LoginAsync(this BankApiFactory factory, DemoUser user)
+    public static async Task<string> LoginAsync<TProgram>(this BankApiFactoryBase<TProgram> factory, DemoUser user) where TProgram : class
     {
         using var anonymous = factory.CreateClient();
         var response = await anonymous.PostAsJsonAsync("/api/auth/login", new LoginRequest(user.Email, user.Password));
@@ -16,10 +16,10 @@ public static class ApiClientExtensions
         return auth!.AccessToken;
     }
 
-    public static async Task<HttpClient> CreateClientForAsync(this BankApiFactory factory, DemoUser user) =>
+    public static async Task<HttpClient> CreateClientForAsync<TProgram>(this BankApiFactoryBase<TProgram> factory, DemoUser user) where TProgram : class =>
         factory.CreateClientWithToken(await factory.LoginAsync(user));
 
-    public static HttpClient CreateClientWithToken(this BankApiFactory factory, string token)
+    public static HttpClient CreateClientWithToken<TProgram>(this BankApiFactoryBase<TProgram> factory, string token) where TProgram : class
     {
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -32,7 +32,7 @@ public static class ApiClientExtensions
         return accounts!.Single(a => a.AccountNumber == accountNumber);
     }
 
-    public static async Task<AccountSummaryDto> GetAccountAsAsync(this BankApiFactory factory, DemoUser owner, string accountNumber)
+    public static async Task<AccountSummaryDto> GetAccountAsAsync<TProgram>(this BankApiFactoryBase<TProgram> factory, DemoUser owner, string accountNumber) where TProgram : class
     {
         using var client = await factory.CreateClientForAsync(owner);
         return await client.GetOwnAccountAsync(accountNumber);

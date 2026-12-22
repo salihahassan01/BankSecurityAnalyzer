@@ -1,0 +1,4 @@
+DemoBank - SEPA direct debit mandate (fictional)
+
+Creditor: ______________
+Debtor IBAN: ______________

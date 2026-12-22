@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -8,11 +9,10 @@ using Microsoft.Extensions.Logging;
 namespace BankApi.Tests.Infrastructure;
 
 /// <summary>
-/// Hosts the vulnerable API in-process against a throw-away SQLite database
-/// seeded with the standard demo customers (see DbInitializer).
-/// Each test class gets its own factory, and therefore its own database.
+/// Hosts an API in-process against a throw-away SQLite database seeded with the standard demo
+/// customers (see DbInitializer). Each test class gets its own factory, and therefore its own database.
 /// </summary>
-public class BankApiFactory : WebApplicationFactory<BankApi.Program>
+public abstract class BankApiFactoryBase<TProgram> : WebApplicationFactory<TProgram> where TProgram : class
 {
     private readonly string _databasePath =
         Path.Combine(Path.GetTempPath(), $"demobank-tests-{Guid.NewGuid():N}.db");
@@ -53,5 +53,23 @@ public class BankApiFactory : WebApplicationFactory<BankApi.Program>
         {
             // Best effort; the OS temp folder is cleaned eventually.
         }
+    }
+}
+
+/// <summary>The intentionally vulnerable API (src/BankApi).</summary>
+public class BankApiFactory : BankApiFactoryBase<BankApi.Program>;
+
+/// <summary>
+/// The fixed API (src/BankApi.Fixed). It refuses to start without a signing key, so each factory
+/// supplies a fresh random one - exactly what a deployment would inject from its secret store.
+/// </summary>
+public class FixedBankApiFactory : BankApiFactoryBase<BankApi.Fixed.Program>
+{
+    public string SigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Jwt:Key", SigningKey);
     }
 }
