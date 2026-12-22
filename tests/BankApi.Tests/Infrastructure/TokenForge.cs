@@ -12,7 +12,11 @@ public static class TokenForge
 {
     public const string LeakedSigningKey = "DemoBank-Jwt-Signing-Key-2024-ChangeMe!";
 
-    public static string Forge(int userId, string role, DateTime notBefore, DateTime expires)
+    public static string Forge(int userId, string role, DateTime notBefore, DateTime expires) =>
+        Forge(userId, role, notBefore, expires, LeakedSigningKey);
+
+    /// <summary>Signs with an arbitrary key - used by defense tests with the fixed app's real key.</summary>
+    public static string Forge(int userId, string role, DateTime notBefore, DateTime expires, string signingKey)
     {
         var descriptor = new SecurityTokenDescriptor
         {
@@ -28,7 +32,7 @@ public static class TokenForge
                 new Claim(ClaimTypes.Role, role),
             ]),
             SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(LeakedSigningKey)),
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
                 SecurityAlgorithms.HmacSha256),
         };
 

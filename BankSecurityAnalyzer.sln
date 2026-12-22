@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankApi.Tests", "tests\BankApi.Tests\BankApi.Tests.csproj", "{98CF7059-D7F9-4C32-9CBC-9F4CDBEF5313}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankApi.Fixed", "src\BankApi.Fixed\BankApi.Fixed.csproj", "{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,18 @@ Global
 		{98CF7059-D7F9-4C32-9CBC-9F4CDBEF5313}.Release|x64.Build.0 = Release|Any CPU
 		{98CF7059-D7F9-4C32-9CBC-9F4CDBEF5313}.Release|x86.ActiveCfg = Release|Any CPU
 		{98CF7059-D7F9-4C32-9CBC-9F4CDBEF5313}.Release|x86.Build.0 = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|x64.Build.0 = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Debug|x86.Build.0 = Debug|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|Any CPU.Build.0 = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|x64.ActiveCfg = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|x64.Build.0 = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|x86.ActiveCfg = Release|Any CPU
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -52,5 +66,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{C8F56B7D-D423-4B9F-8D25-4085C52ED1D8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{98CF7059-D7F9-4C32-9CBC-9F4CDBEF5313} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{96C89CA2-C17C-487B-93E1-DC2E9CDB8947} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
