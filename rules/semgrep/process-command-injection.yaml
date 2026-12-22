@@ -1,0 +1,31 @@
+rules:
+  - id: demobank.process-shell-command-line
+    # CWE-78. Mirror of demobank/cs/process-command-injection (structural, not taint).
+    # Flags a shell (cmd.exe /c, sh -c) whose command text is built at runtime, and
+    # ProcessStartInfo.Arguments built from non-constant strings.
+    # BAD:  new ProcessStartInfo("cmd.exe", "/c " + command)
+    # GOOD: var psi = new ProcessStartInfo("tool"); psi.ArgumentList.Add(value);
+    message: Process command line is built from a runtime string; untrusted parts can inject shell commands. Use ArgumentList with a non-shell executable.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/process-command-injection
+    pattern-either:
+      - patterns:
+          - pattern: new ProcessStartInfo("$SHELL", $ARGS)
+          - metavariable-regex:
+              metavariable: $SHELL
+              regex: (?i)^(cmd(\.exe)?|/bin/(ba|z)?sh|(ba|z)?sh|powershell(\.exe)?|pwsh(\.exe)?)$
+          - pattern-not: new ProcessStartInfo("$SHELL", "...")
+      - patterns:
+          - pattern: 'new ProcessStartInfo("$SHELL") { ArgumentList = { ..., $CMD, ... } }'
+          - metavariable-regex:
+              metavariable: $SHELL
+              regex: (?i)^(cmd(\.exe)?|/bin/(ba|z)?sh|(ba|z)?sh|powershell(\.exe)?|pwsh(\.exe)?)$
+          - pattern-not: 'new ProcessStartInfo("$SHELL") { ArgumentList = { ..., "...", ... } }'
+      - patterns:
+          - pattern: $PSI.Arguments = $X;
+          - pattern-not: $PSI.Arguments = "...";

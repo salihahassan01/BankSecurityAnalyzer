@@ -1,0 +1,209 @@
+rules:
+  - id: demobank.account-id-without-ownership-check
+    # CWE-639. Mirror of demobank/cs/account-idor-missing-ownership (intraprocedural approximation).
+    # A controller action takes an account id from the route and hands it to a service or repository,
+    # but the action never consults the caller's identity (User / claims).
+    # BAD:  public Task<IActionResult> GetById([FromRoute] int id) => Ok(await _accounts.GetDetailsAsync(id));
+    # GOOD: if (await _accounts.GetOwnerIdAsync(id) != User.GetUserId()) return Forbid();
+    message: Account id '$ID' from the request is used without any ownership check against the authenticated user (IDOR).
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      category: security
+      confidence: LOW
+      mirrors: demobank/cs/account-idor-missing-ownership
+    patterns:
+      - pattern-inside: |
+          public $RET $ACTION(..., [FromRoute] int $ID, ...) { ... }
+      # "never consults the caller's identity": no statement of the action mentions User.
+      - pattern-not-inside: |
+          public $RET $ACTION(...) { ... if (<... User ...>) { ... } ... }
+      - pattern-not-inside: |
+          public $RET $ACTION(...) { ... var $U = <... User ...>; ... }
+      - pattern-not-inside: |
+          public $RET $ACTION(...) { ... return <... User ...>; ... }
+      # Actions restricted to a role (staff acting on any account) are not customer IDOR.
+      - pattern-not-inside: |
+          [Authorize(Roles = $R)]
+          public $RET $ACTION(...) { ... }
+      - pattern: $SVC.$CALL(..., $ID, ...)
+      - metavariable-regex:
+          metavariable: $ID
+          regex: (?i)^(id|account_?id|from_?account_?id|source_?account_?id)$
+
+  - id: demobank.dto-account-id-loaded-without-ownership-check
+    # CWE-639. Service-layer variant: an account is loaded with an id taken from a request object,
+    # and the method never compares an owner id with anything.
+    # BAD:  var src = await _accounts.GetByIdAsync(request.FromAccountId); src.Balance -= request.Amount;
+    message: Account loaded with client-supplied '$REQ.$PROP' and no ownership comparison in this method (IDOR).
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      category: security
+      confidence: LOW
+      mirrors: demobank/cs/account-idor-missing-ownership
+    patterns:
+      - pattern: $REPO.$GET($REQ.$PROP, ...)
+      - metavariable-regex:
+          metavariable: $PROP
+          regex: (?i)^(from_?account_?id|source_?account_?id|debit_?account_?id|account_?id)$
+      - metavariable-regex:
+          metavariable: $GET
+          regex: (?i)^(get|find|load|fetch|single|first).*
+      # "no ownership comparison": no if-statement in the method looks at an owner id.
+      - pattern-not-inside: |
+          $RET $F(...) { ... if (<... $A.OwnerId ...>) { ... } ... }
+      - pattern-not-inside: |
+          $RET $F(...) { ... if (<... ownerId ...>) { ... } ... }
+
+  - id: demobank.balance-change-with-unvalidated-amount
+    # CWE-20. Mirror of demobank/cs/unvalidated-monetary-amount (intraprocedural).
+    # BAD:  source.Balance -= request.Amount;      // with no 'request.Amount <= 0' guard in the method
+    message: Balance changed by '$R.$AMT' but the amount is never checked to be positive in this method.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-20: Improper Input Validation"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/unvalidated-monetary-amount
+    patterns:
+      - pattern-either:
+          - pattern: $A.$BAL -= $R.$AMT;
+          - pattern: $A.$BAL += $R.$AMT;
+      - metavariable-regex:
+          metavariable: $BAL
+          regex: (?i).*balance$
+      - metavariable-regex:
+          metavariable: $AMT
+          regex: (?i).*amount$
+      - pattern-not-inside: |
+          $RET $F(...) { ... if (<... $R.$AMT <= $Z ...>) { ... } ... }
+      - pattern-not-inside: |
+          $RET $F(...) { ... if (<... $R.$AMT < $Z ...>) { ... } ... }
+      - pattern-not-inside: |
+          $RET $F(...) { ... if (<... $R.$AMT > $Z ...>) { ... } ... }
+
+  - id: demobank.balance-read-modify-write
+    # CWE-362. Mirror of demobank/cs/non-atomic-balance-update.
+    # BAD:  account.Balance -= amount; await db.SaveChangesAsync();   (no transaction, no concurrency token)
+    message: Balance is updated with read-modify-write and no transaction in this method (lost update / double spend).
+    severity: WARNING
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-362: Race Condition"]
+      category: security
+      confidence: LOW
+      mirrors: demobank/cs/non-atomic-balance-update
+    patterns:
+      - pattern-either:
+          - pattern: $A.$BAL -= $X;
+          - pattern: $A.$BAL += $X;
+      - metavariable-regex:
+          metavariable: $BAL
+          regex: (?i).*balance$
+      - pattern-not-inside: |
+          $RET $F(...) { ... $DB.BeginTransaction(...); ... }
+      - pattern-not-inside: |
+          $RET $F(...) { ... await $DB.BeginTransactionAsync(...); ... }
+      - pattern-not-inside: |
+          $RET $F(...) { ... using (var $TX = $DB.BeginTransaction(...)) { ... } ... }
+
+  - id: demobank.admin-controller-without-role
+    # CWE-862. Mirror of demobank/cs/admin-endpoint-missing-role.
+    # BAD:  [Route("api/admin")] [Authorize] public class AdminController : ControllerBase
+    # GOOD: [Authorize(Roles = "Admin")]
+    message: Administrative controller '$C' requires authentication only; any customer can call actions without their own role check.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-862: Missing Authorization"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/admin-endpoint-missing-role
+    patterns:
+      - pattern-either:
+          - pattern: |
+              [Authorize]
+              class $C : ControllerBase { ... }
+          - pattern: |
+              [Authorize]
+              class $C(...) : ControllerBase { ... }
+      - pattern-not: |
+          [Authorize(Roles = $R)]
+          class $C(...) : ControllerBase { ... }
+      - pattern-not: |
+          [Authorize(Policy = $P)]
+          class $C(...) : ControllerBase { ... }
+      - metavariable-regex:
+          metavariable: $C
+          regex: (?i).*(admin|backoffice|operations|staff|internal).*
+
+  - id: demobank.login-without-rate-limit
+    # CWE-307. Mirror of demobank/cs/login-without-rate-limit.
+    # BAD:  [HttpPost("login")] public async Task<...> Login(...)
+    # GOOD: [HttpPost("login")] [EnableRateLimiting("login")] ...
+    message: Login endpoint has no [EnableRateLimiting] policy (brute force).
+    severity: WARNING
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-307: Improper Restriction of Excessive Authentication Attempts"]
+      category: security
+      confidence: LOW
+      mirrors: demobank/cs/login-without-rate-limit
+    patterns:
+      - pattern: |
+          [HttpPost("$ROUTE")]
+          public $RET $M(...) { ... }
+      - metavariable-regex:
+          metavariable: $ROUTE
+          regex: (?i).*(login|signin|sign-in|token|authenticate).*
+      - pattern-not-inside: |
+          [EnableRateLimiting(...)]
+          class $C { ... }
+
+  - id: demobank.password-fast-hash
+    # CWE-328. Mirror of demobank/cs/weak-password-hash.
+    # BAD:  MD5.HashData(Encoding.UTF8.GetBytes(password))
+    message: Password '$PWD' is hashed with $H (fast, unsalted). Use PBKDF2, bcrypt or Argon2.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      category: security
+      confidence: HIGH
+      mirrors: demobank/cs/weak-password-hash
+    patterns:
+      - pattern-either:
+          - pattern: $H.HashData(Encoding.$E.GetBytes($PWD))
+          - pattern: $H.Create().ComputeHash(Encoding.$E.GetBytes($PWD))
+      - metavariable-regex:
+          metavariable: $H
+          regex: ^(MD5|SHA1|SHA256|SHA512)$
+      - metavariable-regex:
+          metavariable: $PWD
+          regex: (?i).*(password|passwd|pwd|passphrase).*
+
+  - id: demobank.exception-text-in-response
+    # CWE-209. Mirror of demobank/cs/exception-details-exposed.
+    # BAD:  catch (Exception ex) { await WriteProblemAsync(ctx, 500, "Error", ex.ToString()); }
+    message: Full exception text (stack trace) is passed on from a catch-all handler; it is likely returned to the client.
+    severity: WARNING
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/exception-details-exposed
+    patterns:
+      - pattern-inside: |
+          try { ... } catch (Exception $E) { ... }
+      - pattern-either:
+          - pattern: $F(..., $E.ToString(), ...)
+          - pattern: $F(..., $E.StackTrace, ...)
+      - pattern-not: $LOG.$LEVEL(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?!Log).*

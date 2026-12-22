@@ -1,0 +1,37 @@
+rules:
+  - id: demobank.jwt-validation-disabled
+    # CWE-613 / CWE-347. Mirror of demobank/cs/insecure-jwt-validation.
+    # BAD:  new TokenValidationParameters { ValidateLifetime = false }
+    message: TokenValidationParameters.$P is disabled - forged or expired tokens may be accepted.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-613: Insufficient Session Expiration", "CWE-347: Improper Verification of Cryptographic Signature"]
+      category: security
+      confidence: HIGH
+      mirrors: demobank/cs/insecure-jwt-validation
+    patterns:
+      - pattern-inside: new TokenValidationParameters { ... }
+      - pattern: $P = false
+      - metavariable-regex:
+          metavariable: $P
+          regex: ^(ValidateLifetime|RequireExpirationTime|ValidateIssuerSigningKey|RequireSignedTokens|ValidateIssuer|ValidateAudience)$
+
+  - id: demobank.jwt-hardcoded-signing-key
+    # CWE-798. Mirror of demobank/cs/hardcoded-jwt-signing-key.
+    # BAD:  private const string DefaultSigningKey = "....";   /   new SymmetricSecurityKey(Encoding.UTF8.GetBytes("..."))
+    message: Token signing key is hard-coded in source code.
+    severity: ERROR
+    languages: [csharp]
+    metadata:
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      category: security
+      confidence: MEDIUM
+      mirrors: demobank/cs/hardcoded-jwt-signing-key
+    pattern-either:
+      - pattern: new SymmetricSecurityKey(Encoding.$E.GetBytes("..."))
+      - patterns:
+          - pattern: const string $NAME = "...";
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: (?i).*(signing_?key|jwt_?key|jwt_?secret|token_?key|hmac_?key).*
