@@ -1,0 +1,9 @@
+tool,rule,file,line,outcome,note
+codeql-default,cs/log-forging,src/BankApi/Infrastructure/ErrorHandlingMiddleware.cs,36,real-outside-ground-truth,CWE-117: request path passed as a structured log parameter; not a planted class; low severity
+codeql-default,cs/log-forging,src/BankApi/Services/AdminService.cs,37,real-outside-ground-truth,CWE-117: prefix and reason from request body logged as parameters; low severity
+codeql-default,cs/log-forging,src/BankApi/Services/AdminService.cs,68,real-outside-ground-truth,CWE-117: operator e-mail claim logged; low severity
+codeql-default,cs/log-forging,src/BankApi/Services/AuthService.cs,57,real-outside-ground-truth,CWE-117: login e-mail logged; low severity
+codeql-default,cs/log-forging,src/BankApi/Services/AuthService.cs,75,real-outside-ground-truth,CWE-117 on the VULN-24 line - reports log injection rather than the password leak so it is not credited for VULN-24
+codeql-default,cs/log-forging,src/BankApi/Services/TransferService.cs,84,real-outside-ground-truth,CWE-117: client transfer reference logged; low severity
+codeql-default,cs/cleartext-storage-of-sensitive-information,src/BankApi/Services/AdminService.cs,49,false-positive,Logged values are an int account id and a row count - not sensitive
+codeql-default,cs/path-injection,src/BankApi/Services/DocumentService.cs,62,false-positive,SAFE-06: GetFileName + GetFullPath + StartsWith(root) guard is not recognised as a sanitiser
