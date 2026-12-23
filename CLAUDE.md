@@ -85,7 +85,7 @@ EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Na
       + `accepted_findings.csv` (11 reviewed FPs incl. 3 frozen-rule bugs), `.github/workflows/ci.yml` (**not yet run on GitHub**).
 - [x] **Phase 5** — `README.md` (results, findings, limitations), `docs/threat_model.md` (DFD + STRIDE mapped to VULN/FIX/R ids),
       `docs/writeup.md` (~2,300 words). Keep their numbers in sync with `evaluation/results/*.md` if anything is rerun.
-- Open: push to GitHub and run CI for the first time; run `docker compose up` once Docker is installed; choose a licence.
+- Open: push to GitHub and run CI for the first time; run `docker compose up` once Docker is installed. Licence: MIT.
 
 ## Cut order if behind
 Juliet → Docker/SQL Server (SQLite only) → CI failing on findings → Semgrep mirrors.
