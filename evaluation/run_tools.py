@@ -114,6 +114,11 @@ def main() -> None:
     run([semgrep, *common, *defaults, "-o", str(SARIF / outputs["semgrep-default"]), f"src/{folder}"], env=env)
     run([semgrep, *common, "--config", "rules/semgrep", "-o", str(SARIF / outputs["semgrep-custom"]), f"src/{folder}"], env=env)
 
+    from sanitize_sarif import sanitize  # local paths reveal the user name; results are repo-relative
+
+    for name in outputs.values():
+        sanitize(SARIF / name)
+
     versions = {
         "codeql": subprocess.run([codeql, "version", "--format=terse"], capture_output=True, text=True).stdout.strip(),
         "semgrep": subprocess.run([semgrep, "--version"], capture_output=True, text=True, env=env).stdout.strip(),
