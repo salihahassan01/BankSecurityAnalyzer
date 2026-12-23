@@ -91,6 +91,10 @@ def main() -> None:
     verify_frozen_rules()
     codeql, dotnet, semgrep = tool("CODEQL", "codeql"), tool("DOTNET", "dotnet"), tool("SEMGREP", "semgrep")
     SARIF.mkdir(parents=True, exist_ok=True)
+    db.parent.mkdir(parents=True, exist_ok=True)  # git-ignored, so absent on a fresh checkout (e.g. CI)
+    # Never leave a previous run's SARIF in place: if this run fails, nothing stale can be scored or uploaded.
+    for name in outputs.values():
+        (SARIF / name).unlink(missing_ok=True)
 
     if not args.skip_db:
         # CodeQL must observe every csc invocation: stop long-lived compiler/MSBuild servers and remove
