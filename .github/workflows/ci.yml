@@ -88,21 +88,24 @@ jobs:
         run: python evaluation/run_tools.py --target fixed
 
       - name: Upload SARIF - custom CodeQL
-        if: always()
+        # Only SARIF produced by this run (run_tools.py deletes old files first).
+        if: always() && hashFiles('evaluation/sarif/fixed-custom-codeql.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: evaluation/sarif/fixed-custom-codeql.sarif
           category: demobank-custom-codeql
 
       - name: Upload SARIF - default CodeQL
-        if: always()
+        # Only SARIF produced by this run (run_tools.py deletes old files first).
+        if: always() && hashFiles('evaluation/sarif/fixed-default-codeql.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: evaluation/sarif/fixed-default-codeql.sarif
           category: default-codeql
 
       - name: Upload SARIF - custom Semgrep
-        if: always()
+        # Only SARIF produced by this run (run_tools.py deletes old files first).
+        if: always() && hashFiles('evaluation/sarif/fixed-custom-semgrep.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: evaluation/sarif/fixed-custom-semgrep.sarif
