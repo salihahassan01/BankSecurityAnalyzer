@@ -182,3 +182,7 @@ start without them by design. Seed logins for both APIs: `alice@demobank.test / 
 - [docs/writeup.md](docs/writeup.md): the project as a short paper
 - [assurance/assurance_case.md](assurance/assurance_case.md): claims, evidence, residual risks (no compliance claim)
 - [rules/codeql/README.md](rules/codeql/README.md): what each query does, in plain words
+
+## Licence
+
+[MIT](LICENSE). The vulnerable API exists for education and research only; the warning at the top applies to every use.
