@@ -136,6 +136,10 @@ def analyse() -> None:
     run([semgrep, *common, *defaults, "-o", str(SARIF / TOOL_FILES["semgrep-default"]), "."], env=env, cwd=SUBSET)
     run([semgrep, *common, "--config", str(ROOT / "rules" / "semgrep"), "-o", str(SARIF / TOOL_FILES["semgrep-custom"]), "."],
         env=env, cwd=SUBSET)
+    from sanitize_sarif import sanitize
+
+    for name in TOOL_FILES.values():
+        sanitize(SARIF / name)
 
 
 def run(cmd: list[str], cwd: Path = ROOT, **kwargs) -> None:
