@@ -63,6 +63,8 @@ EF migrations (SQL Server): `dotnet tool restore && dotnet ef migrations add <Na
 - CodeQL CLI 2.27.7: `%LOCALAPPDATA%\codeql-home\codeql\codeql.exe` (codeql/csharp-all 7.4.4).
   Python 3.12: `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`. Semgrep 1.190 in `evaluation/.venv`
   (needs `PYTHONUTF8=1` on Windows). Docker is **not** installed (compose file unverified).
+- GitHub CLI 2.108.0 (portable, user folder): `%LOCALAPPDATA%\Programs\gh\bin\gh.exe`, logged in as salihahassan01 and set
+  as git credential helper. Commits use the GitHub noreply address (repo-local `user.email`).
 - CodeQL DB: `codeql database create evaluation/codeql-db/bankapi --language=csharp --source-root=src/BankApi
   --command="<dotnet10> build BankApi.csproj --no-incremental"`; custom suite `rules/codeql/suites/demobank.qls`.
 
