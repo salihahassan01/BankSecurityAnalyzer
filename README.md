@@ -166,8 +166,8 @@ start without them by design. Seed logins for both APIs: `alice@demobank.test / 
   free". Tuned or commercial configurations may do better.
 - **Juliet is synthetic** and targets .NET Framework. Build-free extraction needed a reference-assembly stub
   (documented in the protocol).
-- **The CI workflow has not yet run on GitHub Actions.** It was validated locally with the same scripts. The Docker
-  Compose setup (SQL Server) is written but has not been run yet; all tests use SQLite.
+- **SQL Server path not exercised.** The Docker Compose setup (SQL Server) is written but has not been run yet; all
+  tests, locally and in CI (Linux, GitHub Actions), use SQLite.
 
 ## Future work
 
