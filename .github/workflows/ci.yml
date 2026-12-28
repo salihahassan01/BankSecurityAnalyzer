@@ -35,9 +35,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -49,7 +49,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test-results
@@ -62,13 +62,13 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -90,7 +90,7 @@ jobs:
       - name: Upload SARIF - custom CodeQL
         # Only SARIF produced by this run (run_tools.py deletes old files first).
         if: always() && hashFiles('evaluation/sarif/fixed-custom-codeql.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: evaluation/sarif/fixed-custom-codeql.sarif
           category: demobank-custom-codeql
@@ -98,7 +98,7 @@ jobs:
       - name: Upload SARIF - default CodeQL
         # Only SARIF produced by this run (run_tools.py deletes old files first).
         if: always() && hashFiles('evaluation/sarif/fixed-default-codeql.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: evaluation/sarif/fixed-default-codeql.sarif
           category: default-codeql
@@ -106,14 +106,14 @@ jobs:
       - name: Upload SARIF - custom Semgrep
         # Only SARIF produced by this run (run_tools.py deletes old files first).
         if: always() && hashFiles('evaluation/sarif/fixed-custom-semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: evaluation/sarif/fixed-custom-semgrep.sarif
           category: demobank-custom-semgrep
 
       - name: Upload findings summary
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fixed-findings
           path: |
@@ -126,13 +126,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -150,7 +150,7 @@ jobs:
         run: python evaluation/run_tools.py
 
       - name: Upload results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evaluation-results
           path: |
