@@ -166,8 +166,9 @@ start without them by design. Seed logins for both APIs: `alice@demobank.test / 
   free". Tuned or commercial configurations may do better.
 - **Juliet is synthetic** and targets .NET Framework. Build-free extraction needed a reference-assembly stub
   (documented in the protocol).
-- **SQL Server path not exercised.** The Docker Compose setup (SQL Server) is written but has not been run yet; all
-  tests, locally and in CI (Linux, GitHub Actions), use SQLite.
+- **Tests run on SQLite only.** The Docker Compose setup (SQL Server 2022) was run manually: migrations, seeding, login
+  and account queries work. The automated tests, locally and in CI, use SQLite, so SQL Server-specific behaviour (e.g. the
+  raw SQL injection payloads) is only covered by that manual check.
 
 ## Future work
 
